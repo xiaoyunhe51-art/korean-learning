@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울 Adventure・首爾韓語冒險記</title>
+<style>
+:root{
+ --green:#284c40;
+ --pink:#b65f70;
+ --gold:#c5a15b;
+ --cream:#f8f2e5;
+ --ink:#382f2c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:24px;
+ background:#e7dfce;
+ color:var(--ink);
+ font-family:Georgia,"Noto Sans TC","Microsoft JhengHei",serif;
+ line-height:1.65;
+}
+main{
+ max-width:1150px;
+ margin:auto;
+ padding:32px;
+ background:linear-gradient(135deg,#fffaf0,#eee4cf);
+ border:3px solid #d2ba85;
+ border-radius:18px;
+ box-shadow:0 10px 35px #493b2820;
+}
+header{text-align:center;padding:12px 0 25px;border-bottom:2px solid var(--gold)}
+.tag{
+ display:inline-block;
+ background:var(--green);
+ color:white;
+ border-radius:30px;
+ padding:5px 20px;
+ font-size:14px;
+ font-weight:bold;
+}
+h1{font-size:clamp(28px,5vw,54px);margin:10px 0;line-height:1.25}
+h2{font-size:24px;margin-top:30px}
+h3{margin:0 0 6px}
+p{margin:8px 0}
+.subtitle{color:#786053}
+.korean{font-family:Arial,sans-serif}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:repeat(2,1fr)}
+.three{grid-template-columns:repeat(3,1fr)}
+.four{grid-template-columns:repeat(4,1fr)}
+.card{
+ padding:20px;
+ background:#fffaf080;
+ border:2px solid #d0bc94;
+ border-radius:12px;
+ transition:.2s;
+}
+.selectable{cursor:pointer}
+.selectable:hover{transform:translateY(-3px);background:#fffdf7}
+.selected{
+ border-color:var(--pink);
+ background:#fffdf8;
+ box-shadow:0 4px 12px #b65f7025;
+}
+.emoji{font-size:44px}
+.small{font-size:13px;color:#79685c}
+button{
+ font:inherit;
+ cursor:pointer;
+ border:1px solid #c2a66b;
+ padding:10px 16px;
+ border-radius:9px;
+ background:#f0e4c7;
+ color:var(--ink);
+ transition:.2s;
+}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid var(--pink)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.primary{
+ background:linear-gradient(#416b56,#284c40);
+ color:white;
+ font-weight:bold;
+ padding:14px 26px;
+ border:1px solid var(--green);
+}
+.gold{
+ background:linear-gradient(#eed18a,#c9a04a);
+ font-size:20px;
+ font-weight:bold;
+ padding:14px 30px;
+}
+.speech{
+ background:#f3e9d5;
+ padding:12px;
+ margin:14px 0;
+ border:1px solid #d1b982;
+ border-radius:10px;
+}
+.speech strong{font-size:19px}
+.stats{
+ display:flex;
+ justify-content:space-between;
+ border-top:1px solid #d9c9a7;
+ padding-top:12px;
+ margin-top:14px;
+ text-align:center;
+}
+.stats span{display:block;font-size:12px}
+.stats b{font-size:20px}
+footer{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+ border-top:1px solid var(--gold);
+ margin-top:30px;
+ padding-top:20px;
+}
+.hidden{display:none!important}
+.stat{text-align:center;padding:14px}
+.stat b{font-size:26px;color:var(--green);display:block}
+.progress{
+ height:12px;background:#ded2b9;
+ border-radius:10px;overflow:hidden;margin:15px 0;
+}
+.progress div{
+ height:100%;background:var(--green);
+ transition:width .3s;
+}
+.scene{
+ background:var(--green);
+ color:#fff8e9;
+ padding:24px;
+ border-radius:14px;
+ margin:20px 0;
+ text-align:center;
+}
+.scene .emoji{font-size:60px}
+.scene h2{margin:4px 0}
+.question{
+ background:#fffdf6;
+ border:1px solid #cbb689;
+ padding:24px;
+ border-radius:14px;
+}
+.question h2{margin:0 0 12px}
+.option{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:10px 0;
+ padding:15px;
+ background:#fffaf0;
+ border:2px solid #d8c8a6;
+ font-size:19px;
+}
+.option:hover{border-color:var(--green)}
+.correct{background:#dcebdc!important;border-color:#43815c!important}
+.wrong{background:#f5d9d9!important;border-color:#b65f70!important}
+.feedback{
+ margin-top:15px;
+ padding:18px;
+ border-radius:10px;
+ background:#f0e5cd;
+}
+.pill{
+ display:inline-block;
+ padding:3px 10px;
+ background:#e8d8b7;
+ border-radius:20px;
+ font-size:13px;
+ margin:4px;
+}
+.result{text-align:center}
+.score{font-size:65px;color:var(--green);font-weight:bold}
+.review{
+ text-align:left;
+ padding:15px;
+ margin:10px 0;
+ background:#fffaf0;
+ border:1px solid #d5c19a;
+ border-radius:10px;
+}
+#toast{font-size:13px;color:var(--green);min-height:22px}
+@media(max-width:700px){
+ body{padding:8px}
+ main{padding:16px}
+ .two,.three{grid-template-columns:1fr}
+ .four{grid-template-columns:repeat(2,1fr)}
+ .card{padding:15px}
+ .question{padding:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <span class="tag">🇰🇷 韓國文化 × 韓語沉浸式學習</span>
+ <h1>서울 Adventure・首爾韓語冒險記</h1>
+ <p class="subtitle">在 24 回合的韓國冒險中，學會生活韓語，探索韓國文化！</p>
+ <div>
+ <button onclick="speak('안녕하세요')">🔊 안녕하세요・你好</button>
+ <button onclick="speak('감사합니다')">🔊 감사합니다・謝謝</button>
+ <button onclick="speak('죄송합니다')">🔊 죄송합니다・抱歉</button>
+ </div>
+ <div id="toast" aria-live="polite"></div>
+</header>
+
+<section id="home">
+ <h2>🗺️ 1. 選擇冒險劇本・시나리오</h2>
+ <div class="grid two" id="scenarios">
+  <div class="card selectable selected" role="button" tabindex="0" onclick="selectScenario(0)" onkeydown="if(event.key==='Enter')selectScenario(0)">
+   <div class="emoji">🏯</div>
+   <h3>首爾自由行</h3>
+   <b class="korean">서울 여행</b>
+   <span class="pill">新手推薦</span>
+   <p>從仁川機場出發，探索首爾的咖啡廳、明洞、傳統市場與景福宮，學習旅行必備韓語。</p>
+   <p class="small">初始資金 ₩150,000｜基礎生活會話</p>
+  </div>
+  <div class="card selectable" role="button" tabindex="0" onclick="selectScenario(1)" onkeydown="if(event.key==='Enter')selectScenario(1)">
+   <div class="emoji">🎓</div>
+   <h3>韓國交換生活</h3>
+   <b class="korean">교환학생 생활</b>
+   <span class="pill">進階挑戰</span>
+   <p>成為韓國交換學生，認識新朋友、參與校園活動，並學習更完整的日常韓語表達。</p>
+   <p class="small">初始資金 ₩120,000｜校園與社交會話</p>
+  </div>
+ </div>
+
+ <h2>🧭 2. 選擇冒險角色・캐릭터</h2>
+ <div class="grid three" id="roles">
+  <div class="card selectable selected" role="button" tabindex="0" onclick="selectRole(0)" onkeydown="if(event.key==='Enter')selectRole(0)">
+   <div class="emoji">🧳</div>
+   <h3>自由行旅客</h3>
+   <b>여행자</b>
+   <div class="speech">
+    <strong>한국에 가고 싶어요!</strong>
+    <p>我想去韓國！</p>
+    <button onclick="event.stopPropagation();speak('한국에 가고 싶어요')">🔊 試聽語錄</button>
+   </div>
+   <p>擁有額外旅遊資金，適合初次接觸韓語的玩家。</p>
+   <div class="stats">
+    <div><span>額外韓元</span><b>20,000</b></div>
+    <div><span>韓語</span><b>0</b></div>
+    <div><span>體力</span><b>100</b></div>
+   </div>
+  </div>
+  <div class="card selectable" role="button" tabindex="0" onclick="selectRole(1)" onkeydown="if(event.key==='Enter')selectRole(1)">
+   <div class="emoji">📚</div>
+   <h3>交換學生</h3>
+   <b>교환학생</b>
+   <div class="speech">
+    <strong>한국어를 공부해요.</strong>
+    <p>我正在學習韓語。</p>
+    <button onclick="event.stopPropagation();speak('한국어를 공부해요')">🔊 試聽語錄</button>
+   </div>
+   <p>每次答對題目可獲得額外韓語經驗值。</p>
+   <div class="stats">
+    <div><span>額外韓元</span><b>0</b></div>
+    <div><span>韓語加成</span><b>+5</b></div>
+    <div><span>體力</span><b>100</b></div>
+   </div>
+  </div>
+  <div class="card selectable" role="button" tabindex="0" onclick="selectRole(2)" onkeydown="if(event.key==='Enter')selectRole(2)">
+   <div class="emoji">📷</div>
+   <h3>文化探索家</h3>
+   <b>문화 탐험가</b>
+   <div class="speech">
+    <strong>한국 문화가 좋아요.</strong>
+    <p>我喜歡韓國文化。</p>
+    <button onclick="event.stopPropagation();speak('한국 문화가 좋아요')">🔊 試聽語錄</button>
+   </div>
+   <p>每次成功完成任務可獲得額外文化經驗。</p>
+   <div class="stats">
+    <div><span>額外韓元</span><b>10,000</b></div>
+    <div><span>文化加成</span><b>+5</b></div>
+    <div><span>體力</span><b>100</b></div>
+   </div>
+  </div>
+ </div>
+
+ <footer>
+  <span>🎧 內建韓語發音・情境會話・錯題複習</span>
+  <button class="gold" onclick="startGame()">✈️ 시작! 開始冒險</button>
+  <button id="resume" class="hidden" onclick="resumeGame()">繼續上次冒險</button>
+ </footer>
+</section>
+
+<section id="game" class="hidden">
+ <h2 id="gameTitle"></h2>
+ <div class="grid four">
+  <div class="card stat">💰 韓元<b id="money"></b></div>
+  <div class="card stat">📖 韓語經驗<b id="xp"></b></div>
+  <div class="card stat">🏯 文化經驗<b id="culture"></b></div>
+  <div class="card stat">❤️ 體力<b id="energy"></b></div>
+ </div>
+ <p id="round"></p>
+ <div class="progress"><div id="bar"></div></div>
+ <div class="scene">
+  <div class="emoji" id="sceneIcon"></div>
+  <h2 id="sceneTitle"></h2>
+  <p id="sceneText"></p>
+ </div>
+ <div class="question">
+  <span class="pill" id="category"></span>
+  <h2 id="question"></h2>
+  <button id="listen">🔊 聆聽韓語</button>
+  <div id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="primary hidden" onclick="nextRound()">下一站・다음 →</button>
+ </div>
+ <footer>
+  <button onclick="rest()">☕ 休息：₩3,000／體力 +20</button>
+  <button onclick="saveGame(true)">💾 儲存進度</button>
+  <button onclick="goHome()">返回首頁</button>
+ </footer>
+</section>
+
+<section id="result" class="hidden result">
+ <h2>🎉 모험 완료! 冒險完成</h2>
+ <p>你的韓語冒險學習成果</p>
+ <div class="score" id="finalScore"></div>
+ <h2 id="rank"></h2>
+ <p id="summary"></p>
+ <div class="grid three" id="finalStats"></div>
+ <h2>📚 錯題複習・복습</h2>
+ <div id="review"></div>
+ <button class="primary" onclick="goHome()">🔄 再次冒險</button>
+</section>
+</main>
+
+<script>
+const travel=[
+["✈️","仁川機場","抵達韓國，海關人員向你打招呼。","問候語","如何有禮貌地說「你好」？",["안녕하세요","감사합니다","미안해요"],0,"안녕하세요","annyeonghaseyo","你好","初次見面或一般日常問候可使用這個禮貌表達。"],
+["🚇","機場地鐵","你想詢問地鐵站的位置。","交通","哪一句是「地鐵站在哪裡？」",["얼마예요?","지하철역이 어디예요?","화장실이 어디예요?"],1,"지하철역이 어디예요?","jihacheollyeogi eodiyeyo","地鐵站在哪裡？","어디 表示哪裡，常用於詢問地點。"],
+["☕","弘大咖啡廳","你想點一杯冰美式咖啡。","點餐","如何點冰美式？",["물 주세요","차 주세요","아이스 아메리카노 주세요"],2,"아이스 아메리카노 주세요","aiseu amerikano juseyo","請給我冰美式","주세요 是請給我的禮貌表達。"],
+["🏨","飯店櫃檯","服務人員幫你辦理入住。","問候語","如何表達謝謝？",["감사합니다","안녕히 가세요","괜찮아요"],0,"감사합니다","gamsahamnida","謝謝","正式且有禮貌的感謝用語。"],
+["🍜","韓式餐廳","你想吃拌飯。","食物","哪一個單字是拌飯？",["김밥","비빔밥","떡볶이"],1,"비빔밥","bibimbap","拌飯","비빔밥 是將米飯與配料拌在一起的料理。"],
+["🛍️","明洞商圈","你看見一件喜歡的衣服。","購物","如何詢問價格？",["어디예요?","뭐예요?","얼마예요?"],2,"얼마예요?","eolmayeyo","多少錢？","얼마 用於詢問金額或數量。"],
+["🥘","廣藏市場","你想向攤商買兩份食物。","數字","哪一句是「請給我兩個」？",["두 개 주세요","한 개 주세요","세 개 주세요"],0,"두 개 주세요","du gae juseyo","請給我兩個","固有數詞 둘 在量詞前變為 두。"],
+["🏯","景福宮","你想詢問是否可以拍照。","文化","如何詢問可以拍照嗎？",["사진이 없어요","사진을 찍어도 돼요?","사진이 좋아요"],1,"사진을 찍어도 돼요?","sajineul jjigeodo dwaeyo","可以拍照嗎？","아/어도 돼요? 用於詢問許可。"],
+["🚕","計程車","你想前往首爾站。","交通","如何請司機前往首爾站？",["서울역이에요","서울역이 없어요","서울역으로 가 주세요"],2,"서울역으로 가 주세요","seoullyeogeuro ga juseyo","請前往首爾站","으로 可用於表示移動方向。"],
+["🍗","炸雞店","你想表示食物很好吃。","食物","哪一句表示很好吃？",["맛있어요","비싸요","추워요"],0,"맛있어요","masisseoyo","很好吃","맛있어요 是日常用餐常見的稱讚。"],
+["🏪","便利商店","你想購買一瓶水。","購物","哪一句是「請給我一瓶水」？",["우유 한 병 주세요","물 한 병 주세요","물 두 병 주세요"],1,"물 한 병 주세요","mul han byeong juseyo","請給我一瓶水","병 是瓶裝物品的量詞。"],
+["🌳","漢江公園","朋友問你今天的天氣。","天氣","哪一句是「天氣很好」？",["비가 와요","눈이 와요","날씨가 좋아요"],2,"날씨가 좋아요","nalssiga joayo","天氣很好","날씨 是天氣，좋아요 表示好。"],
+["👗","服飾店","你想試穿衣服。","購物","如何詢問能否試穿？",["입어 봐도 돼요?","먹어도 돼요?","가도 돼요?"],0,"입어 봐도 돼요?","ibeo bwado dwaeyo","可以試穿嗎？","입다 是穿衣服，아/어 보다 表示嘗試。"],
+["🚻","百貨公司","你需要尋找洗手間。","生活","洗手間的韓語是什麼？",["도서관","화장실","식당"],1,"화장실","hwajangsil","洗手間","詢問位置時可說 화장실이 어디예요?"],
+["🍲","部隊鍋餐廳","你覺得食物太辣。","食物","哪一句表示太辣了？",["너무 달아요","너무 짜요","너무 매워요"],2,"너무 매워요","neomu maewoyo","太辣了","너무 表示太、非常。"],
+["🎁","伴手禮商店","你想買這個商品。","購物","如何說「請給我這個」？",["이거 주세요","저기 있어요","그거 없어요"],0,"이거 주세요","igeo juseyo","請給我這個","이거 是靠近說話者的這個東西。"],
+["🚌","公車站","你想確認是否前往弘大。","交通","如何問這台公車去弘大嗎？",["홍대가 어디예요?","이 버스는 홍대에 가요?","버스가 비싸요"],1,"이 버스는 홍대에 가요?","i beoseuneun hongdae-e gayo","這台公車去弘大嗎？","에 可表示移動的目的地。"],
+["🍰","甜點咖啡廳","店員問你是否在店內用餐。","會話","哪一句表示要外帶？",["여기서 먹을게요","잘 먹겠습니다","포장해 주세요"],2,"포장해 주세요","pojanghae juseyo","請幫我外帶","포장 表示包裝、外帶。"],
+["🕐","首爾塔","你想詢問現在幾點。","時間","如何詢問現在時間？",["지금 몇 시예요?","오늘 무슨 요일이에요?","몇 개예요?"],0,"지금 몇 시예요?","jigeum myeot siyeyo","現在幾點？","몇 是幾，시 是小時。"],
+["💳","超市","你想使用信用卡付款。","購物","如何詢問可以刷卡嗎？",["현금이 없어요","카드로 결제해도 돼요?","카드가 어디예요?"],1,"카드로 결제해도 돼요?","kadeuro gyeoljehaedo dwaeyo","可以刷卡付款嗎？","로 可以表示使用的工具或方式。"],
+["🤝","認識新朋友","對方第一次和你見面。","社交","如何說很高興認識你？",["안녕히 계세요","죄송합니다","만나서 반가워요"],2,"만나서 반가워요","mannaseo bangawoyo","很高興認識你","初次見面常用的禮貌表達。"],
+["🏥","藥局","你想說自己頭痛。","健康","哪一句表示頭痛？",["머리가 아파요","배가 고파요","목이 말라요"],0,"머리가 아파요","meoriga apayo","頭痛","아파요 表示疼痛或身體不舒服。"],
+["🧳","旅程尾聲","你想表示自己玩得很開心。","會話","哪一句表示玩得很開心？",["피곤했어요","정말 재미있었어요","어려웠어요"],1,"정말 재미있었어요","jeongmal jaemiisseosseoyo","真的很有趣","었어요 是常見的過去式語尾之一。"],
+["👋","仁川機場","朋友留下來，你即將離開。","道別","你應該對留下來的人說什麼？",["안녕히 가세요","처음 뵙겠습니다","안녕히 계세요"],2,"안녕히 계세요","annyeonghi gyeseyo","再見（對留下的人說）","離開的人對留下的人說 안녕히 계세요。"]
+];
+
+const campus=[
+["🎓","大學校門","交換生活的第一天，你向同學介紹自己。","自我介紹","如何說我是交換學生？",["저는 교환학생이에요","저는 선생님이에요","저는 회사원이에요"],0,"저는 교환학생이에요","jeoneun gyohwanhaksaeng-ieyo","我是交換學生","저는 表示我，이에요 用於有尾音的名詞後。"],
+["🤝","新生交流會","同學想認識你。","社交","如何詢問對方的名字？",["어디에 가요?","이름이 뭐예요?","몇 시예요?"],1,"이름이 뭐예요?","ireumi mwoyeyo","名字是什麼？","이름 是名字，뭐 是什麼。"],
+["📚","韓語課堂","你沒有聽清楚老師的話。","課堂","如何請老師再說一次？",["빨리 말해 주세요","잘 먹겠습니다","다시 말해 주세요"],2,"다시 말해 주세요","dasi malhae juseyo","請再說一次","다시 表示再次。"],
+["🏫","教學大樓","你正在尋找教室。","校園","如何詢問教室在哪裡？",["교실이 어디예요?","학교가 좋아요","교실이 커요"],0,"교실이 어디예요?","gyosiri eodiyeyo","教室在哪裡？","교실 是教室。"],
+["📖","圖書館","你想借一本書。","校園","如何說我想借書？",["책을 읽어요","책을 빌리고 싶어요","책을 사요"],1,"책을 빌리고 싶어요","chaegeul billigo sipeoyo","我想借書","고 싶어요 表示想要做某事。"],
+["🍱","學生餐廳","同學邀請你一起吃飯。","社交","如何說一起吃飯吧？",["혼자 먹어요","밥이 없어요","같이 밥 먹어요"],2,"같이 밥 먹어요","gachi bap meogeoyo","一起吃飯吧","같이 表示一起。"],
+["📝","課堂報告","你還不太理解課程內容。","課堂","如何說我不太懂？",["잘 모르겠어요","잘 알아요","잘 자요"],0,"잘 모르겠어요","jal moreugesseoyo","我不太懂","모르다 表示不知道。"],
+["🎵","社團博覽會","朋友詢問你的興趣。","興趣","如何說我喜歡音樂？",["운동을 좋아해요","음악을 좋아해요","요리를 좋아해요"],1,"음악을 좋아해요","eumageul joahaeyo","我喜歡音樂","을/를 是受詞助詞。"],
+["🏠","學生宿舍","室友問你來自哪裡。","自我介紹","如何說我來自臺灣？",["한국에서 왔어요","일본에서 왔어요","대만에서 왔어요"],2,"대만에서 왔어요","daemaneseo wasseoyo","我來自臺灣","에서 可表示出發地。"],
+["📅","課程安排","你想確認明天是否有課。","校園","如何詢問明天有課嗎？",["내일 수업이 있어요?","오늘 학교에 가요?","어제 뭐 했어요?"],0,"내일 수업이 있어요?","naeil sueobi isseoyo","明天有課嗎？","내일 是明天，수업 是課程。"],
+["💬","語言交換","你希望朋友說慢一點。","課堂","如何請對方說慢一點？",["다시 만나요","천천히 말해 주세요","빨리 와 주세요"],1,"천천히 말해 주세요","cheoncheonhi malhae juseyo","請慢慢說","천천히 表示慢慢地。"],
+["🎂","同學生日派對","今天是韓國朋友的生日。","社交","如何說生日快樂？",["새해 복 많이 받으세요","잘 자요","생일 축하해요"],2,"생일 축하해요","saengil chukhahaeyo","生日快樂","축하해요 表示祝賀。"]
+];
+
+let scenario=0,role=0,state=null;
+let questions=[];
+const $=id=>document.getElementById(id);
+
+function speak(text){
+ if(!('speechSynthesis' in window)){
+  $('toast').textContent='此瀏覽器不支援語音播放。';
+  return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='ko-KR';
+ u.rate=0.8;
+ const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('ko'));
+ if(voice)u.voice=voice;
+ else $('toast').textContent='若無法播放，請確認裝置已安裝韓語語音。';
+ u.onerror=()=>$('toast').textContent='語音播放失敗，請確認瀏覽器或裝置的韓語語音設定。';
+ speechSynthesis.speak(u);
+}
+
+function selectScenario(n){
+ scenario=n;
+ [...$('scenarios').children].forEach((el,i)=>el.classList.toggle('selected',i===n));
+}
+function selectRole(n){
+ role=n;
+ [...$('roles').children].forEach((el,i)=>el.classList.toggle('selected',i===n));
+}
+function show(id){
+ ['home','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+ window.scrollTo(0,0);
+}
+function loadQuestions(){
+ questions=state.scenario===0?travel:[...campus,...travel.slice(12)];
+}
+function startGame(){
+ if(localStorage.getItem('seoulAdventure')&&!confirm('開始新遊戲將取代舊進度，確定嗎？'))return;
+ state={
+  scenario,role,round:0,
+  money:(scenario===0?150000:120000)+[20000,0,10000][role],
+  xp:0,culture:0,energy:100,
+  correct:0,wrong:[],answered:false,choice:null
+ };
+ loadQuestions();
+ show('game');
+ render();
+ saveGame();
+}
+function updateStats(){
+ $('money').textContent='₩'+state.money.toLocaleString();
+ $('xp').textContent=state.xp;
+ $('culture').textContent=state.culture;
+ $('energy').textContent=state.energy;
+}
+function render(){
+ if(state.round>=questions.length){finish();return}
+ const q=questions[state.round];
+ $('gameTitle').textContent=(state.scenario===0?'🧳 首爾自由行':'🎓 韓國交換生活')+'・'+['自由行旅客','交換學生','文化探索家'][state.role];
+ updateStats();
+ $('round').textContent=`第 ${state.round+1} / ${questions.length} 回合`;
+ $('bar').style.width=(state.round/questions.length*100)+'%';
+ $('sceneIcon').textContent=q[0];
+ $('sceneTitle').textContent=q[1];
+ $('sceneText').textContent=q[2];
+ $('category').textContent=q[3];
+ $('question').textContent=q[4];
+ $('listen').onclick=()=>speak(q[5].join('。'));
+ $('options').innerHTML='';
+ $('feedback').classList.add('hidden');
+ $('next').classList.add('hidden');
+ q[5].forEach((option,i)=>{
+  const b=document.createElement('button');
+  b.className='option';
+  b.textContent=String.fromCharCode(65+i)+'. '+option;
+  b.onclick=()=>answer(i);
+  $('options').appendChild(b);
+ });
+ if(state.answered)displayFeedback();
+}
+function answer(i){
+ if(state.answered)return;
+ if(state.energy<5){
+  alert('體力不足，請先休息！');
+  return;
+ }
+ const q=questions[state.round];
+ state.answered=true;
+ state.choice=i;
+ state.energy=Math.max(0,state.energy-5);
+ if(i===q[6]){
+  state.correct++;
+  state.xp+=10+(state.role===1?5:0);
+  state.culture+=5+(state.role===2?5:0);
+  state.money+=2000;
+ }else{
+  state.money=Math.max(0,state.money-1000);
+  state.wrong.push(state.round);
+ }
+ updateStats();
+ displayFeedback();
+ saveGame();
+}
+function displayFeedback(){
+ const q=questions[state.round];
+ const correct=state.choice===q[6];
+ [...$('options').children].forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[6])b.classList.add('correct');
+  else if(i===state.choice)b.classList.add('wrong');
+ });
+ $('feedback').innerHTML=`
+  <h3>${correct?'🎉 정답! 答對了！':'💡 아쉬워요! 再接再厲！'}</h3>
+  <p><strong style="font-size:23px">${q[7]}</strong></p>
+  <p>羅馬拼音：${q[8]}</p>
+  <p>中文：${q[9]}</p>
+  <p>📖 學習重點：${q[10]}</p>
+  <p>${correct?'韓語與文化經驗增加，獲得 ₩2,000！':'扣除 ₩1,000，已加入錯題複習。'}</p>
+  <button id="answerAudio">🔊 聆聽正確發音</button>`;
+ $('answerAudio').onclick=()=>speak(q[7]);
+ $('feedback').classList.remove('hidden');
+ $('next').classList.remove('hidden');
+}
+function nextRound(){
+ if(!state.answered)return;
+ state.round++;
+ state.answered=false;
+ state.choice=null;
+ saveGame();
+ render();
+}
+function rest(){
+ if(state.energy>=100){alert('目前體力已滿！');return}
+ if(state.money<3000){alert('韓元不足！');return}
+ state.money-=3000;
+ state.energy=Math.min(100,state.energy+20);
+ updateStats();
+ saveGame();
+}
+function saveGame(notify=false){
+ try{
+  localStorage.setItem('seoulAdventure',JSON.stringify(state));
+  if(notify)alert('遊戲進度已儲存！');
+ }catch(e){
+  if(notify)alert('此瀏覽器無法儲存遊戲進度。');
+ }
+}
+function resumeGame(){
+ try{
+  state=JSON.parse(localStorage.getItem('seoulAdventure'));
+  if(!state)return;
+  loadQuestions();
+  show('game');
+  render();
+ }catch(e){alert('無法讀取進度，請開始新遊戲。')}
+}
+function goHome(){
+ show('home');
+ checkSave();
+}
+function checkSave(){
+ try{
+  $('resume').classList.toggle('hidden',!localStorage.getItem('seoulAdventure'));
+ }catch(e){}
+}
+function finish(){
+ show('result');
+ const score=Math.round(state.correct/questions.length*100);
+ $('finalScore').textContent=score+' 分';
+ $('rank').textContent=score>=90?'🏆 韓語冒險大師':score>=70?'🥇 首爾探索達人':score>=50?'🥈 韓語進步新星':'🌱 韓語冒險新手';
+ $('summary').textContent=`你完成了 ${questions.length} 個情境任務，答對 ${state.correct} 題。`;
+ $('finalStats').innerHTML=`
+ <div class="card stat">韓語經驗<b>${state.xp}</b></div>
+ <div class="card stat">文化經驗<b>${state.culture}</b></div>
+ <div class="card stat">剩餘韓元<b>₩${state.money.toLocaleString()}</b></div>`;
+ $('review').innerHTML='';
+ if(!state.wrong.length)$('review').textContent='全部答對！ 정말 잘했어요!';
+ state.wrong.forEach(index=>{
+  const q=questions[index];
+  const div=document.createElement('div');
+  div.className='review';
+  div.innerHTML=`<b>${q[0]} ${q[1]}｜${q[4]}</b>
+   <p>${q[7]} — ${q[9]}</p>
+   <p>${q[8]}</p><p>${q[10]}</p>`;
+  const b=document.createElement('button');
+  b.textContent='🔊 複習發音';
+  b.onclick=()=>speak(q[7]);
+  div.appendChild(b);
+  $('review').appendChild(div);
+ });
+ localStorage.removeItem('seoulAdventure');
+}
+checkSave();
+</script>
+</body>
+</html>
